@@ -117,7 +117,7 @@ async function getTasks({ project, status } = {}) {
     return {
       id:      page.id,
       title:   p["Story"]?.title?.[0]?.plain_text    ?? "(sem título)",
-      project: p["Project"]?.select?.name             ?? "—",
+      project: p["Project"]?.relation?.[0]?.id ?? p["Project"]?.select?.name ?? "—",
       status:  p["Status"]?.select?.name              ?? "—",
       epic:    p["Epic"]?.select?.name                ?? "—",
       priority:p["Priority"]?.select?.name            ?? "—",
