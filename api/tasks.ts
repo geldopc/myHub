@@ -50,11 +50,39 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({}));
+    const errCode = (errBody as Record<string, unknown>).code ?? null;
     console.error("[tasks] Notion API error", response.status, errBody);
+
+    // diagnostic: on validation_error, fetch DB schema to expose property names
+    if (errCode === "validation_error") {
+      const schemaRes = await fetch(
+        `https://api.notion.com/v1/databases/${TASKS_DB_ID}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Notion-Version": "2022-06-28",
+          },
+        }
+      );
+      if (schemaRes.ok) {
+        const schema = await schemaRes.json();
+        const propNames = Object.keys(
+          (schema as Record<string, Record<string, unknown>>).properties ?? {}
+        );
+        console.error("[tasks] DB properties:", propNames);
+        return res.status(502).json({
+          error: "Notion API error",
+          notionStatus: response.status,
+          notionCode: errCode,
+          dbProperties: propNames,
+        });
+      }
+    }
+
     return res.status(502).json({
       error: "Notion API error",
       notionStatus: response.status,
-      notionCode: (errBody as Record<string, unknown>).code ?? null,
+      notionCode: errCode,
     });
   }
 
