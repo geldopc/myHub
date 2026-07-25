@@ -66,15 +66,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       if (schemaRes.ok) {
         const schema = await schemaRes.json();
-        const propNames = Object.keys(
-          (schema as Record<string, Record<string, unknown>>).properties ?? {}
-        );
-        console.error("[tasks] DB properties:", propNames);
+        const rawProps = (schema as Record<string, Record<string, unknown>>).properties ?? {};
+        const propTypes: Record<string, string> = {};
+        for (const [k, v] of Object.entries(rawProps)) {
+          propTypes[k] = (v as Record<string, unknown>).type as string ?? "unknown";
+        }
+        console.error("[tasks] DB property types:", propTypes);
         return res.status(502).json({
           error: "Notion API error",
           notionStatus: response.status,
           notionCode: errCode,
-          dbProperties: propNames,
+          dbPropertyTypes: propTypes,
         });
       }
     }
