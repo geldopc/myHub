@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 const TASKS_DB_ID = "3981d92d-dfd0-81a0-95fa-c1919bf9b101";
+const PROJECTS_DB_ID = "3981d92d-dfd0-8131-b1a7-dd6301c59f3f";
 
 const ALLOWED_ORIGINS = [
   "https://geldopc.github.io",
@@ -29,6 +30,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const repo = req.query.repo as string | undefined;
   if (!repo) return res.status(200).json([]);
 
+  // Step 1: resolve repo name → project page ID via the projects database
+  const projectsRes = await fetch(
+    `https://api.notion.com/v1/databases/${PROJECTS_DB_ID}/query`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Notion-Version": "2022-06-28",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        page_size: 1,
+        filter: {
+          property: "Repo",
+          rich_text: { equals: repo },
+        },
+      }),
+    }
+  );
+
+  if (!projectsRes.ok) {
+    console.error("[tasks] projects lookup error", projectsRes.status);
+    return res.status(502).json({ error: "Notion API error" });
+  }
+
+  const projectsJson = await projectsRes.json();
+  const projectPage = projectsJson.results[0] as Record<string, unknown> | undefined;
+  if (!projectPage) {
+    // repo not found in projects database — no tasks to return
+    return res.status(200).json([]);
+  }
+
+  const projectPageId = projectPage.id as string;
+
+  // Step 2: query tasks filtered by project relation
   const response = await fetch(
     `https://api.notion.com/v1/databases/${TASKS_DB_ID}/query`,
     {
@@ -42,50 +78,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         page_size: 100,
         filter: {
           property: "Project",
-          select: { equals: repo },
+          relation: { contains: projectPageId },
         },
       }),
     }
   );
 
   if (!response.ok) {
-    const errBody = await response.json().catch(() => ({}));
-    const errCode = (errBody as Record<string, unknown>).code ?? null;
-    console.error("[tasks] Notion API error", response.status, errBody);
-
-    // diagnostic: on validation_error, fetch DB schema to expose property names
-    if (errCode === "validation_error") {
-      const schemaRes = await fetch(
-        `https://api.notion.com/v1/databases/${TASKS_DB_ID}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Notion-Version": "2022-06-28",
-          },
-        }
-      );
-      if (schemaRes.ok) {
-        const schema = await schemaRes.json();
-        const rawProps = (schema as Record<string, Record<string, unknown>>).properties ?? {};
-        const propTypes: Record<string, string> = {};
-        for (const [k, v] of Object.entries(rawProps)) {
-          propTypes[k] = (v as Record<string, unknown>).type as string ?? "unknown";
-        }
-        console.error("[tasks] DB property types:", propTypes);
-        return res.status(502).json({
-          error: "Notion API error",
-          notionStatus: response.status,
-          notionCode: errCode,
-          dbPropertyTypes: propTypes,
-        });
-      }
-    }
-
-    return res.status(502).json({
-      error: "Notion API error",
-      notionStatus: response.status,
-      notionCode: errCode,
-    });
+    console.error("[tasks] tasks query error", response.status);
+    return res.status(502).json({ error: "Notion API error" });
   }
 
   const json = await response.json();
