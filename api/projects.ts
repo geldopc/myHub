@@ -14,6 +14,7 @@ function setCors(req: VercelRequest, res: VercelResponse) {
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Vary", "Origin");
 }
 
 function repoFromGitHubUrl(url: string | null): string | null {
@@ -48,7 +49,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   );
 
   if (!response.ok) {
-    return res.status(502).json({ error: "Notion API error" });
+    const errBody = await response.json().catch(() => ({}));
+    console.error("[projects] Notion API error", response.status, errBody);
+    return res.status(502).json({
+      error: "Notion API error",
+      notionStatus: response.status,
+      notionCode: (errBody as Record<string, unknown>).code ?? null,
+    });
   }
 
   const json = await response.json();
@@ -85,6 +92,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .filter(Boolean);
 
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=60");
-  res.setHeader("Vary", "Origin");
   return res.status(200).json(projects);
 }
