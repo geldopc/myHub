@@ -6,18 +6,15 @@ import { StatusBadge } from "@/components/widgets/ProjectCard/StatusBadge";
 import { StackChip } from "@/components/widgets/ProjectCard/StackChip";
 import { ProgressBar } from "@/components/widgets/ProjectCard/ProgressBar";
 import { DurationBadge } from "@/components/widgets/ProjectCard/DurationBadge";
-import type { NotionProjectData } from "@/hooks/Notion";
-import type { DerivedStory } from "@/hooks/GitHub";
+import type { ProjectData } from "@/hooks/Projects";
 
 interface ProjectCardProps {
   id: string;
-  project: NotionProjectData;
-  stories?: DerivedStory[];
+  project: ProjectData;
 }
 
-export function ProjectCard({ id, project, stories }: ProjectCardProps) {
+export function ProjectCard({ id, project }: ProjectCardProps) {
   const chips = project.stack ? project.stack.split(" + ") : [];
-  const storyCount = stories?.length;
   const githubUrl = `https://github.com/geldopc/${project.repo}`;
 
   return (
@@ -61,9 +58,7 @@ export function ProjectCard({ id, project, stories }: ProjectCardProps) {
         {project.tasksTotal > 0 ? (
           <TasksRing id={`${id}-tasks`} total={project.tasksTotal} done={project.tasksDone} />
         ) : (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {storyCount !== undefined ? `${storyCount} stories` : "—"}
-          </span>
+          <span className="text-xs text-muted-foreground tabular-nums">—</span>
         )}
         <div className="flex items-center gap-1">
           {project.demoUrl && (

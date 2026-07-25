@@ -1,8 +1,9 @@
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { fetchRepos, fetchCommits } from "@/utils/github";
-import type { GitHubCommit } from "@/utils/github";
+import { fetchRepos, fetchCommits, fetchIssues } from "@/utils/github";
+import type { GitHubCommit, GitHubIssue } from "@/utils/github";
 import { groupCommitsIntoStories } from "@/utils/commitGrouper";
 import type { DerivedStory } from "@/utils/commitGrouper";
+import type { ProjectStatus } from "@/data/config";
 
 export type RepoCommits = {
   repo: string;
@@ -62,4 +63,44 @@ export function useProjectStories(repo: string) {
     isLoading: query.isLoading,
     isError: query.isError,
   };
+}
+
+export type ProjectIssueStats = {
+  total: number;
+  open: number;
+  closed: number;
+  status: ProjectStatus;
+};
+
+export function useProjectStatus(repo: string) {
+  const query = useQuery({
+    queryKey: ["github", "issues", repo],
+    queryFn: () => fetchIssues(repo),
+    enabled: !!repo,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const stats: ProjectIssueStats | undefined = query.data
+    ? {
+        total: query.data.length,
+        open: query.data.filter((i) => i.state === "open").length,
+        closed: query.data.filter((i) => i.state === "closed").length,
+        status: calculateProjectStatus(query.data),
+      }
+    : undefined;
+
+  return {
+    stats,
+    isLoading: query.isLoading,
+    isError: query.isError,
+  };
+}
+
+function calculateProjectStatus(issues: GitHubIssue[]): ProjectStatus {
+  const total = issues.length;
+  const open = issues.filter((i) => i.state === "open").length;
+
+  if (total === 0) return "Planning";
+  if (open === 0) return "Live";
+  return "In Progress";
 }

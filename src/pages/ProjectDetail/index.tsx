@@ -9,22 +9,27 @@ import { StoriesTimeline } from "@/components/modules/StoriesTimeline";
 import { TypeBreakdown } from "@/components/widgets/TypeBreakdown";
 import { ExecutionChart } from "@/components/widgets/ExecutionChart";
 import { useProjectStories } from "@/hooks/GitHub";
-import { useNotionProjects, useNotionTasks } from "@/hooks/Notion";
+import { useQuery } from "@tanstack/react-query";
+import { getProjectByRepo } from "@/data/projects";
+import { fetchIssues } from "@/utils/github";
 import { formatDuration, formatLocalDate } from "@/utils/formatDuration";
 import { buildExecutionChart } from "@/utils/chartData";
 
 export function ProjectDetail() {
   const { repo } = useParams<{ repo: string }>();
   const { data: stories, isLoading, isError } = useProjectStories(repo ?? "");
-  const { data: notionData } = useNotionProjects();
-  const { data: notionTasks } = useNotionTasks(repo ?? "");
-  const project = notionData?.find((n) => n.repo === repo);
+  const { data: issues } = useQuery({
+    queryKey: ["github", "issues", repo],
+    queryFn: () => fetchIssues(repo ?? ""),
+    enabled: !!repo,
+    staleTime: 1000 * 60 * 5,
+  });
+  const project = getProjectByRepo(repo ?? "");
 
   const [selectedDate, setSelectedDate] = React.useState<string | null>(null);
 
-  const taskDates = (notionTasks ?? [])
-    .filter((t) => t.createdDate)
-    .map((t) => t.createdDate as string);
+  const taskDates = (issues ?? [])
+    .map((i) => i.createdAt);
 
   const chartData = stories && project
     ? buildExecutionChart(stories, taskDates, project.startDate, project.endDate)

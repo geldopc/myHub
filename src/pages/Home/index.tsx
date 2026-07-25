@@ -1,17 +1,10 @@
-import * as React from "react";
 import { CirclesThreeIcon } from "@phosphor-icons/react";
 import { TaskPlanner } from "@/components/modules/TaskPlanner";
 import { ProjectsGrid } from "@/components/modules/ProjectsGrid";
-import { useAllProjectStories } from "@/hooks/GitHub";
-import { useNotionProjects } from "@/hooks/Notion";
+import { useProjects } from "@/hooks/Projects";
 
 export function Home() {
-  const { data: notionProjects } = useNotionProjects();
-  const repos = React.useMemo(
-    () => (notionProjects ?? []).map((p) => p.repo),
-    [notionProjects]
-  );
-  const { data: storiesMap, isLoading, isError } = useAllProjectStories(repos);
+  const { data: projects, isLoading, isError } = useProjects();
 
   return (
     <div id="home" className="min-h-[calc(100vh-3.5rem)] flex flex-col items-center px-4 py-12">
@@ -36,7 +29,7 @@ export function Home() {
           id="projects-grid"
           isLoading={isLoading}
           isError={isError}
-          storiesMap={storiesMap}
+          projects={projects}
         />
 
         <TaskPlanner id="task-planner" />

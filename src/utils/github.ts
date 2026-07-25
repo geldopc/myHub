@@ -98,3 +98,43 @@ export async function fetchCommits(
     htmlUrl: c.html_url,
   }));
 }
+
+export type GitHubIssue = {
+  number: number;
+  title: string;
+  state: "open" | "closed";
+  createdAt: string;
+  updatedAt: string;
+  htmlUrl: string;
+  labels: string[];
+};
+
+type RawIssue = {
+  number: number;
+  title: string;
+  state: "open" | "closed";
+  created_at: string;
+  updated_at: string;
+  html_url: string;
+  labels: Array<{ name: string }>;
+};
+
+export async function fetchIssues(
+  repo: string,
+  perPage = 100
+): Promise<GitHubIssue[]> {
+  const raw = await githubFetch<RawIssue[]>(
+    `/repos/${USERNAME}/${repo}/issues?per_page=${perPage}&state=all`,
+    []
+  );
+
+  return raw.map((i) => ({
+    number: i.number,
+    title: i.title,
+    state: i.state,
+    createdAt: i.created_at,
+    updatedAt: i.updated_at,
+    htmlUrl: i.html_url,
+    labels: i.labels.map((l) => l.name),
+  }));
+}
