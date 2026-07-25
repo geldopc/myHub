@@ -37,7 +37,7 @@ export const PROJECTS: ProjectMetadata[] = [
     endDate: "2023-05-01",
   },
   {
-    name: "myHome",
+    name: "MyHome",
     repo: "myHome",
     description: "Dashboard pessoal com widgets e automações",
     stack: "React + Node.js + MongoDB + Tailwind",

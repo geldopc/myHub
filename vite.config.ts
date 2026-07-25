@@ -1,13 +1,30 @@
 import path from "path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+function redirectBaseWithoutTrailingSlash(base: string): Plugin {
+  const baseWithoutSlash = base.replace(/\/$/, "");
+  return {
+    name: "redirect-base-without-trailing-slash",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === baseWithoutSlash) {
+          res.writeHead(302, { Location: base });
+          res.end();
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), redirectBaseWithoutTrailingSlash("/hub/")],
   base: "/hub/",
   server: {
     port: 5175,

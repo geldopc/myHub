@@ -1,3 +1,4 @@
+const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN as string | undefined;
 const BASE_URL = "https://api.github.com";
 const USERNAME = "geldopc";
 
@@ -24,6 +25,9 @@ async function githubFetch<T>(path: string, fallbackOn404?: T): Promise<T> {
   const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
   };
+  if (GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  }
 
   const res = await fetch(`${BASE_URL}${path}`, { headers });
   if (res.status === 404 && fallbackOn404 !== undefined) return fallbackOn404;
@@ -79,21 +83,13 @@ export async function fetchRepos(): Promise<GitHubRepo[]> {
 
 export async function fetchCommits(
   repo: string,
-  // perPage is fixed at 100 on the proxy; param kept for interface compatibility
-  _perPage = 100
+  perPage = 100
 ): Promise<GitHubCommit[]> {
-  const apiBase = import.meta.env.VITE_API_URL as string | undefined;
-  if (!apiBase) return [];
-
-  const res = await fetch(
-    `${apiBase}/api/commits?repo=${encodeURIComponent(repo)}`
+  const raw = await githubFetch<RawCommit[]>(
+    `/repos/${USERNAME}/${repo}/commits?per_page=${perPage}`,
+    []
   );
-  if (res.status === 404) return [];
-  if (!res.ok) {
-    throw new Error(`Commits proxy ${res.status}: ${res.statusText}`);
-  }
 
-  const raw: RawCommit[] = await res.json();
   return raw.map((c) => ({
     sha: c.sha,
     message: c.commit.message,
