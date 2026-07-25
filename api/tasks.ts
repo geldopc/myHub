@@ -71,5 +71,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   });
 
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=60");
+  res.setHeader("Vary", "Origin");
   return res.status(200).json(tasks);
 }
