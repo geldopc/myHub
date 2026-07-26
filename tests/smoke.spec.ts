@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("renders navbar with hub title", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("#navbar")).toBeVisible();
-  await expect(page.locator("#navbar")).toContainText("hub");
+  await expect(page.locator("#navbar")).toContainText("Hub");
 });
 
 test("renders home page", async ({ page }) => {
