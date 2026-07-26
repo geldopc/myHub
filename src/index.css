@@ -27,6 +27,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -60,6 +61,9 @@
   --input: oklch(0.88 0 0);
   --ring: oklch(0.12 0 0);
   --shell: oklch(0.09 0 0);
+  --shell-foreground: oklch(0.96 0 0);
+  --shell-muted-foreground: oklch(0.55 0 0);
+  --shell-accent: oklch(0.18 0 0);
 }
 
 /* ── Dark — Claude-inspired ───────────────────────── */
@@ -83,6 +87,9 @@
   --input: oklch(0.18 0 0);
   --ring: oklch(0.7 0 0);
   --shell: oklch(0.94 0 0);
+  --shell-foreground: oklch(0.12 0 0);
+  --shell-muted-foreground: oklch(0.5 0 0);
+  --shell-accent: oklch(0.88 0 0);
 }
 
 /* ── Base ──────────────────────────────────────────── */
@@ -107,6 +114,14 @@ html {
 body {
   font-family: var(--font-body);
   font-optical-sizing: auto;
+}
+
+.shell-chrome {
+  --foreground: var(--shell-foreground);
+  --muted-foreground: var(--shell-muted-foreground);
+  --accent: var(--shell-accent);
+  --accent-foreground: var(--shell-foreground);
+  color: var(--shell-foreground);
 }
 
 h1,

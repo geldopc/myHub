@@ -10,10 +10,8 @@ export function Navbar({ title = "MyHub" }: NavbarProps) {
   const { data: user } = useGitHubUser();
 
   return (
-    <header
-      id="navbar"
-      className="flex h-14 shrink-0 items-center border-b border-border px-4 md:px-6"
-    >
+    <header id="navbar" className="shell-chrome flex h-14 shrink-0 items-center px-3 md:px-4">
+
       <span className="flex items-center gap-2 select-none">
         <CirclesThreeIcon size={18} weight="thin" className="opacity-60" />
         <span className="font-heading font-bold text-sm tracking-widest uppercase">{title}</span>
