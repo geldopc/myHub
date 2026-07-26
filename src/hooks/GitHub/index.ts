@@ -1,5 +1,5 @@
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { fetchRepos, fetchCommits, fetchIssues } from "@/utils/github";
+import { fetchRepos, fetchCommits, fetchIssues, fetchUser } from "@/utils/github";
 import type { GitHubCommit, GitHubIssue } from "@/utils/github";
 import { groupCommitsIntoStories } from "@/utils/commitGrouper";
 import type { DerivedStory } from "@/utils/commitGrouper";
@@ -17,6 +17,14 @@ export function useGitHubRepos() {
     queryKey: ["github", "repos"],
     queryFn: fetchRepos,
     staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useGitHubUser() {
+  return useQuery({
+    queryKey: ["github", "user"],
+    queryFn: fetchUser,
+    staleTime: 1000 * 60 * 10,
   });
 }
 

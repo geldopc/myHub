@@ -1,19 +1,22 @@
 import * as React from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeftIcon, ArrowSquareOutIcon, CalendarBlankIcon, GithubLogoIcon, TimerIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowSquareOutIcon, GithubLogoIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/elements/Button";
+import { StatTile } from "@/components/elements/StatTile";
 import { StatusBadge } from "@/components/widgets/ProjectCard/StatusBadge";
-import { ProgressBar } from "@/components/widgets/ProjectCard/ProgressBar";
 import { StackChip } from "@/components/widgets/ProjectCard/StackChip";
 import { StoriesTimeline } from "@/components/modules/StoriesTimeline";
 import { TypeBreakdown } from "@/components/widgets/TypeBreakdown";
 import { ExecutionChart } from "@/components/widgets/ExecutionChart";
 import { useProjectStories } from "@/hooks/GitHub";
-import { useQuery } from "@tanstack/react-query";
 import { getProjectByRepo } from "@/data/projects";
 import { fetchIssues } from "@/utils/github";
 import { formatDuration, formatLocalDate } from "@/utils/formatDuration";
 import { buildExecutionChart } from "@/utils/chartData";
+import type { ProjectStatus } from "@/data/config";
+
+const MAX_VISIBLE_CHIPS = 5;
 
 export function ProjectDetail() {
   const { repo } = useParams<{ repo: string }>();
@@ -28,8 +31,14 @@ export function ProjectDetail() {
 
   const [selectedDate, setSelectedDate] = React.useState<string | null>(null);
 
-  const taskDates = (issues ?? [])
-    .map((i) => i.createdAt);
+  const taskDates = (issues ?? []).map((issue) => issue.createdAt);
+
+  const totalIssues = issues?.length ?? 0;
+  const openIssues = issues?.filter((issue) => issue.state === "open").length ?? 0;
+  const closedIssues = totalIssues - openIssues;
+  const completion = totalIssues > 0 ? Math.round((closedIssues / totalIssues) * 100) : 0;
+  const status: ProjectStatus =
+    totalIssues === 0 ? "Planning" : openIssues === 0 ? "Live" : "In Progress";
 
   const chartData = stories && project
     ? buildExecutionChart(stories, taskDates, project.startDate, project.endDate)
@@ -47,71 +56,27 @@ export function ProjectDetail() {
   }
 
   const chips = project.stack ? project.stack.split(" + ") : [];
+  const visibleChips = chips.slice(0, MAX_VISIBLE_CHIPS);
+  const hiddenChipCount = chips.length - visibleChips.length;
   const githubUrl = `https://github.com/geldopc/${project.repo}`;
-  const storyCount = stories?.length ?? 0;
-  const duration = formatDuration(project.startDate, project.endDate, project.status);
+  const duration = formatDuration(project.startDate, project.endDate, status);
 
   return (
-    <div id="project-detail" className="flex flex-col gap-8 py-8 px-4 md:px-8 max-w-4xl mx-auto">
-      <Button
-        id="detail-back"
-        variant="ghost"
-        size="sm"
-        asChild
-        className="self-start -ml-2 text-muted-foreground hover:text-foreground"
-      >
-        <Link to="/">
-          <ArrowLeftIcon weight="bold" className="size-3.5 mr-1.5" />
-          myHub
-        </Link>
-      </Button>
-
-      <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-4">
-          <StatusBadge id="detail-status" status={project.status} />
-          {storyCount > 0 && (
-            <span id="detail-story-count" className="text-xs text-muted-foreground tabular-nums">
-              {storyCount} stories
-            </span>
-          )}
-        </div>
-
-        <div>
-          <h1 className="font-heading text-2xl font-bold">{project.name}</h1>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{project.description}</p>
-        </div>
-
-        <ProgressBar id="detail-progress" value={project.progress} />
-
-        {(project.startDate || duration) && (
-          <div id="detail-duration-stats" className="flex items-center gap-4 text-xs text-muted-foreground">
-            {project.startDate && (
-              <span className="flex items-center gap-1.5">
-                <CalendarBlankIcon weight="bold" className="size-3.5 shrink-0" />
-                {formatLocalDate(project.startDate)}
-                {project.endDate && (
-                  <>
-                    <span className="text-muted-foreground/40 mx-0.5">→</span>
-                    {formatLocalDate(project.endDate)}
-                  </>
-                )}
-              </span>
-            )}
-            {duration && (
-              <span className="flex items-center gap-1.5">
-                <TimerIcon weight="bold" className="size-3.5 shrink-0" />
-                {duration}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="flex items-center justify-between">
-          <div className="flex flex-wrap gap-1.5">
-            {chips.map((chip) => (
-              <StackChip key={chip} id={`detail-chip-${chip}`} label={chip} />
-            ))}
-          </div>
+    <div id="project-detail" className="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4 md:gap-6 md:p-6">
+      <div className="flex shrink-0 flex-col gap-3">
+        <div className="flex items-center justify-between gap-4">
+          <Button
+            id="detail-back"
+            variant="ghost"
+            size="sm"
+            asChild
+            className="-ml-2 text-muted-foreground hover:text-foreground"
+          >
+            <Link to="/">
+              <ArrowLeftIcon weight="bold" className="mr-1.5 size-3.5" />
+              MyHub
+            </Link>
+          </Button>
 
           <div className="flex items-center gap-1">
             {project.demoUrl && (
@@ -142,24 +107,51 @@ export function ProjectDetail() {
             </Button>
           </div>
         </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <h1 className="truncate font-heading text-xl font-bold">{project.name}</h1>
+            <StatusBadge id="detail-status" status={status} />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {visibleChips.map((chip) => (
+              <StackChip key={chip} id={`detail-chip-${chip}`} label={chip} />
+            ))}
+            {hiddenChipCount > 0 && (
+              <StackChip id="detail-chip-more" label={`+${hiddenChipCount}`} />
+            )}
+          </div>
+        </div>
+
+        <p className="line-clamp-1 text-sm text-muted-foreground">{project.description}</p>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <StatTile id="detail-stat-total" value={totalIssues} label="Issues totais" />
+          <StatTile id="detail-stat-open" value={openIssues} label="Abertas" />
+          <StatTile id="detail-stat-closed" value={closedIssues} label="Fechadas" />
+          <StatTile id="detail-stat-completion" value={`${completion}%`} label="Conclusão" />
+          <StatTile
+            id="detail-stat-duration"
+            value={duration ? duration.replace(/^(há|em) /, "") : "—"}
+            label="Duração"
+            className="col-span-2 sm:col-span-1"
+          />
+        </div>
       </div>
 
-      {(stories && stories.length > 0 || chartData.length > 0) && (
-        <div id="detail-analytics" className="flex flex-col gap-6 border-t border-border pt-6">
+      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden md:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-4">
           <ExecutionChart
             id="detail-execution-chart"
             data={chartData}
             hasPlanned={taskDates.length > 0}
             onDateSelect={setSelectedDate}
           />
-          {stories && stories.length > 0 && (
-            <TypeBreakdown id="detail-type-breakdown" stories={stories} />
-          )}
           {selectedDate && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
               <span>Commits de {formatLocalDate(selectedDate)}</span>
               <button
-                className="underline hover:text-foreground transition-colors"
+                className="underline transition-colors hover:text-foreground"
                 onClick={() => setSelectedDate(null)}
               >
                 ver todos
@@ -167,18 +159,29 @@ export function ProjectDetail() {
             </div>
           )}
         </div>
-      )}
 
-      <div className="border-t border-border" />
+        <aside className="hidden w-72 shrink-0 flex-col gap-4 overflow-hidden lg:flex xl:w-80">
+          {stories && stories.length > 0 && (
+            <div className="shrink-0 rounded-xl border border-border bg-card p-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Por tipo
+              </h2>
+              <TypeBreakdown id="detail-type-breakdown" stories={stories} />
+            </div>
+          )}
 
-      <StoriesTimeline
-        id="stories-timeline"
-        stories={stories}
-        isLoading={isLoading}
-        isError={isError}
-        repo={repo ?? ""}
-        filterDate={selectedDate}
-      />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <StoriesTimeline
+              id="stories-timeline"
+              stories={stories}
+              isLoading={isLoading}
+              isError={isError}
+              repo={repo ?? ""}
+              filterDate={selectedDate}
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

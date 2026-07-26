@@ -30,7 +30,10 @@ async function githubFetch<T>(path: string, fallbackOn404?: T): Promise<T> {
   }
 
   const res = await fetch(`${BASE_URL}${path}`, { headers });
-  if (res.status === 404 && fallbackOn404 !== undefined) return fallbackOn404;
+  // 409 covers "Git Repository is empty" — same fallback as a missing resource.
+  if ((res.status === 404 || res.status === 409) && fallbackOn404 !== undefined) {
+    return fallbackOn404;
+  }
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status}: ${res.statusText}`);
   }
@@ -137,4 +140,38 @@ export async function fetchIssues(
     htmlUrl: i.html_url,
     labels: i.labels.map((l) => l.name),
   }));
+}
+
+export type GitHubUser = {
+  login: string;
+  name: string | null;
+  avatarUrl: string;
+  bio: string | null;
+  publicRepos: number;
+  followers: number;
+  htmlUrl: string;
+};
+
+type RawUser = {
+  login: string;
+  name: string | null;
+  avatar_url: string;
+  bio: string | null;
+  public_repos: number;
+  followers: number;
+  html_url: string;
+};
+
+export async function fetchUser(): Promise<GitHubUser> {
+  const raw = await githubFetch<RawUser>(`/users/${USERNAME}`);
+
+  return {
+    login: raw.login,
+    name: raw.name,
+    avatarUrl: raw.avatar_url,
+    bio: raw.bio,
+    publicRepos: raw.public_repos,
+    followers: raw.followers,
+    htmlUrl: raw.html_url,
+  };
 }

@@ -7,7 +7,7 @@ const router = createBrowserRouter(
   [
     {
       path: "/",
-      element: <AppLayout title="myHub" />,
+      element: <AppLayout title="MyHub" />,
       children: [
         { index: true, element: <Home /> },
         { path: "project/:repo", element: <ProjectDetail /> },

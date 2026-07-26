@@ -8,6 +8,8 @@ import { ProgressBar } from "@/components/widgets/ProjectCard/ProgressBar";
 import { DurationBadge } from "@/components/widgets/ProjectCard/DurationBadge";
 import type { ProjectData } from "@/hooks/Projects";
 
+const MAX_VISIBLE_CHIPS = 3;
+
 interface ProjectCardProps {
   id: string;
   project: ProjectData;
@@ -15,14 +17,16 @@ interface ProjectCardProps {
 
 export function ProjectCard({ id, project }: ProjectCardProps) {
   const chips = project.stack ? project.stack.split(" + ") : [];
+  const visibleChips = chips.slice(0, MAX_VISIBLE_CHIPS);
+  const hiddenChipCount = chips.length - visibleChips.length;
   const githubUrl = `https://github.com/geldopc/${project.repo}`;
 
   return (
     <div
       id={id}
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:bg-accent/40"
+      className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:bg-accent/40"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex h-5 shrink-0 items-center justify-between gap-2">
         <StatusBadge id={`${id}-status`} status={project.status} />
         <DurationBadge
           id={`${id}-duration`}
@@ -32,34 +36,31 @@ export function ProjectCard({ id, project }: ProjectCardProps) {
         />
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex shrink-0 flex-col gap-1">
         <Link
           to={`/project/${project.repo}`}
-          className="font-heading text-base font-bold leading-tight hover:underline underline-offset-2"
+          className="truncate font-heading text-base font-bold leading-tight hover:underline underline-offset-2"
         >
           {project.name}
         </Link>
-        <p className="text-sm text-muted-foreground leading-snug">
+        <p className="min-h-9 text-xs leading-snug text-muted-foreground line-clamp-2">
           {project.description}
         </p>
       </div>
 
       <ProgressBar id={`${id}-progress`} value={project.progress} />
 
-      {chips.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {chips.map((chip) => (
-            <StackChip key={chip} id={`${id}-chip-${chip}`} label={chip} />
-          ))}
-        </div>
-      )}
-
-      <div className="flex items-center justify-between mt-auto pt-1">
-        {project.tasksTotal > 0 ? (
-          <TasksRing id={`${id}-tasks`} total={project.tasksTotal} done={project.tasksDone} />
-        ) : (
-          <span className="text-xs text-muted-foreground tabular-nums">—</span>
+      <div className="flex h-6 shrink-0 items-center gap-1.5 overflow-hidden">
+        {visibleChips.map((chip) => (
+          <StackChip key={chip} id={`${id}-chip-${chip}`} label={chip} />
+        ))}
+        {hiddenChipCount > 0 && (
+          <StackChip id={`${id}-chip-more`} label={`+${hiddenChipCount}`} />
         )}
+      </div>
+
+      <div className="mt-auto flex shrink-0 items-center justify-between pt-1">
+        <TasksRing id={`${id}-tasks`} total={project.tasksTotal} done={project.tasksDone} size="lg" />
         <div className="flex items-center gap-1">
           {project.demoUrl && (
             <Button id={`${id}-demo`} size="icon-sm" variant="ghost" asChild aria-label="Open demo" className="rounded-full text-muted-foreground hover:text-foreground">

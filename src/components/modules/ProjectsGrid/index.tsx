@@ -8,9 +8,16 @@ interface ProjectsGridProps {
   isLoading: boolean;
   isError: boolean;
   projects: ProjectData[];
+  emptyDescription?: string;
 }
 
-export function ProjectsGrid({ id, isLoading, isError, projects }: ProjectsGridProps) {
+export function ProjectsGrid({
+  id,
+  isLoading,
+  isError,
+  projects,
+  emptyDescription = "Configure projetos em src/data/projects.ts",
+}: ProjectsGridProps) {
   if (isError) {
     return (
       <EmptyState
@@ -28,32 +35,33 @@ export function ProjectsGrid({ id, isLoading, isError, projects }: ProjectsGridP
         id={`${id}-empty`}
         icon={<FolderSimpleIcon weight="thin" size={40} />}
         title="Nenhum projeto encontrado"
-        description="Configure projetos em src/data/projects.ts"
+        description={emptyDescription}
       />
     );
   }
 
-  const placeholderCount = projects?.length ?? 3;
+  const placeholderCount = projects?.length || 6;
 
   return (
-    <div id={id} className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div
+      id={id}
+      className="grid w-full auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+    >
       {isLoading
         ? Array.from({ length: placeholderCount }).map((_, i) => (
             <div
               key={i}
               id={`project-card-placeholder-${i}`}
-              className="rounded-xl border border-border bg-card px-5 py-4 h-36 animate-pulse"
+              className="h-full min-h-44 animate-pulse rounded-xl border border-border bg-card px-5 py-4"
             />
           ))
-        : (projects ?? []).map((project, i) => (
+        : projects.map((project, i) => (
             <div
               key={project.repo}
-              style={{ animation: `slide-up 0.5s cubic-bezier(0.16,1,0.3,1) ${i * 0.07}s both` }}
+              className="h-full"
+              style={{ animation: `slide-up 0.5s cubic-bezier(0.16,1,0.3,1) ${i * 0.05}s both` }}
             >
-              <ProjectCard
-                id={`project-card-${project.repo}`}
-                project={project}
-              />
+              <ProjectCard id={`project-card-${project.repo}`} project={project} />
             </div>
           ))}
     </div>

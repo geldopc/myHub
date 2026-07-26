@@ -1,44 +1,49 @@
-const RADIUS = 14;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const SIZE_MAP = {
+  sm: { box: 32, radius: 14, stroke: 3.5, font: 7 },
+  lg: { box: 46, radius: 19, stroke: 4, font: 8 },
+} as const;
 
 interface TasksRingProps {
   id: string;
   total: number;
   done: number;
+  size?: keyof typeof SIZE_MAP;
 }
 
-export function TasksRing({ id, total, done }: TasksRingProps) {
-  if (total === 0) return null;
-
-  const pct = Math.min(done / total, 1);
-  const doneArc = pct * CIRCUMFERENCE;
+export function TasksRing({ id, total, done, size = "sm" }: TasksRingProps) {
+  const { box, radius, stroke, font } = SIZE_MAP[size];
+  const circumference = 2 * Math.PI * radius;
+  const center = box / 2;
+  const pct = total > 0 ? Math.min(done / total, 1) : 0;
+  const doneArc = pct * circumference;
 
   return (
     <div id={id} className="flex items-center gap-2">
-      <svg width="32" height="32" viewBox="0 0 36 36" className="shrink-0">
+      <svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} className="shrink-0">
         <circle
-          cx="18" cy="18" r={RADIUS}
+          cx={center} cy={center} r={radius}
           fill="none"
           stroke="#ef4444"
-          strokeWidth="3.5"
-          strokeOpacity="0.3"
+          strokeWidth={stroke}
+          strokeOpacity="0.25"
         />
-        {done > 0 && (
+        {doneArc > 0 && (
           <circle
-            cx="18" cy="18" r={RADIUS}
+            cx={center} cy={center} r={radius}
             fill="none"
             stroke="#22c55e"
-            strokeWidth="3.5"
-            strokeDasharray={`${doneArc} ${CIRCUMFERENCE}`}
+            strokeWidth={stroke}
+            strokeDasharray={`${doneArc} ${circumference}`}
             strokeLinecap="round"
-            transform="rotate(-90 18 18)"
+            transform={`rotate(-90 ${center} ${center})`}
           />
         )}
         <text
-          x="18" y="18"
+          x={center} y={center}
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize="7"
+          fontSize={font}
+          fontWeight={size === "lg" ? 700 : 400}
           fill="currentColor"
           fontFamily="inherit"
         >
