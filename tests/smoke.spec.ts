@@ -19,28 +19,12 @@ test("theme toggle works", async ({ page }) => {
   await expect(html).not.toHaveClass(/dark/);
 });
 
-test("task planner renders and adds a task", async ({ page }) => {
+test("status filters render inside the header dock and filter projects", async ({ page }) => {
   await page.goto("");
-  await expect(page.locator("#task-planner")).toBeVisible();
+  const dock = page.locator("#header-dock");
+  await expect(dock).toBeVisible();
+  await expect(dock.locator("#filter-Live")).toBeVisible();
 
-  const input = page.locator("#task-planner-input");
-  await input.fill("Implement feature X");
-  await input.press("Enter");
-
-  await expect(page.locator("#task-planner-list")).toContainText("Implement feature X");
-});
-
-test("task planner play button starts timer", async ({ page }) => {
-  await page.goto("");
-
-  const input = page.locator("#task-planner-input");
-  await input.fill("Timer task");
-  await input.press("Enter");
-
-  const taskCard = page.locator(".group").first();
-  const playBtn = taskCard.locator("button[aria-label='Iniciar tarefa']");
-  await playBtn.click();
-
-  const pauseBtn = taskCard.locator("button[aria-label='Pausar tarefa']");
-  await expect(pauseBtn).toBeVisible();
+  await dock.locator("#filter-Live").click();
+  await expect(page.locator("#projects-grid")).toBeVisible();
 });

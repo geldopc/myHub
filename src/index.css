@@ -117,6 +117,7 @@ body {
 }
 
 .shell-chrome {
+  --background: var(--shell);
   --foreground: var(--shell-foreground);
   --muted-foreground: var(--shell-muted-foreground);
   --accent: var(--shell-accent);

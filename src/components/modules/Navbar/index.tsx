@@ -1,5 +1,6 @@
 import { CirclesThreeIcon } from "@phosphor-icons/react";
 import { ThemeToggle } from "@widgets/ThemeToggle";
+import { Dock } from "@widgets/Dock";
 import { useGitHubUser } from "@/hooks/GitHub";
 
 type NavbarProps = {
@@ -10,27 +11,32 @@ export function Navbar({ title = "MyHub" }: NavbarProps) {
   const { data: user } = useGitHubUser();
 
   return (
-    <header id="navbar" className="shell-chrome flex h-14 shrink-0 items-center px-2 md:px-3">
+    <header id="navbar" className="flex items-center px-6 md:px-6 py-2 md:py-2 shell-chrome">
+      <div className="flex shrink-0 items-center">
+        <span className="flex items-center gap-2 select-none">
+          <CirclesThreeIcon size={16} weight="thin" className="opacity-60" />
+          <span className="font-heading font-bold text-sm tracking-widest">{title}</span>
+        </span>
+      </div>
 
-      <span className="flex items-center gap-2 select-none">
-        <CirclesThreeIcon size={16} weight="thin" className="opacity-60" />
-        <span className="font-heading font-bold text-sm tracking-widest uppercase">{title}</span>
-      </span>
+      <div className="flex min-w-0 flex-1 items-center justify-center">
+        <Dock id="header-dock" />
+      </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
+        <ThemeToggle />
         {user && (
           <a
             id="navbar-profile"
             href={user.htmlUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-9 items-center gap-2 rounded-full pl-1 pr-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex items-center gap-2 hover:bg-accent pr-2.5 pl-1 rounded-full h-9 text-muted-foreground hover:text-foreground text-sm transition-colors"
           >
-            <img src={user.avatarUrl} alt={user.login} className="size-6 shrink-0 rounded-full" />
+            <img src={user.avatarUrl} alt={user.login} className="rounded-full size-6 shrink-0" />
             <span className="hidden sm:inline">{user.login}</span>
           </a>
         )}
-        <ThemeToggle />
       </div>
     </header>
   );

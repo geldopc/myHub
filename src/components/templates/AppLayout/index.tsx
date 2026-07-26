@@ -7,14 +7,14 @@ type AppLayoutProps = {
 
 export function AppLayout({ title }: AppLayoutProps) {
   return (
-    <div id="app-shell" className="grain flex h-screen flex-col bg-shell text-foreground">
+    <div id="app-shell" className="flex flex-col bg-shell h-screen text-foreground grain">
       <Navbar title={title} />
-      <div className="min-h-0 flex-1 p-2 md:p-3">
+      <div className="flex-1 px-2 md:px-3 pb-2 md:pb-3 min-h-0">
         <div
           id="app-panel"
-          className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-sm"
+          className="flex flex-col bg-background shadow-sm border border-border rounded-xl w-full h-full overflow-hidden text-foreground"
         >
-          <main id="main-content" className="min-h-0 flex-1">
+          <main id="main-content" className="flex-1 min-h-0">
             <Outlet />
           </main>
         </div>
