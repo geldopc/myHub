@@ -16,7 +16,7 @@ export function ThemeToggle() {
       size="icon"
       onClick={handleToggle}
       aria-label="Toggle theme"
-      className="relative"
+      className="relative text-muted-foreground hover:text-foreground"
     >
       <SunIcon
         weight="regular"

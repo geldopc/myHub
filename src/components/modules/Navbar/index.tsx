@@ -13,7 +13,7 @@ export function Navbar({ title = "MyHub" }: NavbarProps) {
     <header id="navbar" className="shell-chrome flex h-14 shrink-0 items-center px-3 md:px-4">
 
       <span className="flex items-center gap-2 select-none">
-        <CirclesThreeIcon size={18} weight="thin" className="opacity-60" />
+        <CirclesThreeIcon size={16} weight="thin" className="opacity-60" />
         <span className="font-heading font-bold text-sm tracking-widest uppercase">{title}</span>
       </span>
 
@@ -24,7 +24,7 @@ export function Navbar({ title = "MyHub" }: NavbarProps) {
             href={user.htmlUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex h-9 items-center gap-2 rounded-full pl-1 pr-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <img src={user.avatarUrl} alt={user.login} className="size-6 shrink-0 rounded-full" />
             <span className="hidden sm:inline">{user.login}</span>
