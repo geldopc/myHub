@@ -65,10 +65,10 @@ export const PROJECTS: ProjectMetadata[] = [
   },
   {
     name: "myHub",
-    repo: "hub",
+    repo: "myHub",
     description: "Dashboard de portfólio com status e progresso de projetos",
     stack: "Vite + React + TypeScript + Tailwind + GitHub Projects",
-    demoUrl: "https://geldopc.github.io/hub",
+    demoUrl: "https://geldopc.github.io/myHub",
     startDate: "2024-06-01",
     endDate: null,
   },

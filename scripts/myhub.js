@@ -301,7 +301,7 @@ if (command === "status") {
   console.log("🚀  Deploy para Vercel production...");
   try {
     execSync("vercel --prod", { stdio: "inherit", cwd: process.cwd() });
-    console.log("✅  Dashboard: https://geldopc.github.io/hub/");
+    console.log("✅  Dashboard: https://geldopc.github.io/myHub/");
   } catch {
     console.error("❌  Deploy falhou. Verifique se `vercel` está instalado e autenticado.");
     process.exit(1);

@@ -24,8 +24,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
   },
-  plugins: [react(), tailwindcss(), redirectBaseWithoutTrailingSlash("/hub/")],
-  base: "/hub/",
+  plugins: [react(), tailwindcss(), redirectBaseWithoutTrailingSlash("/myHub/")],
+  base: "/myHub/",
   server: {
     port: 5175,
   },

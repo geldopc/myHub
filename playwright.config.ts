@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 2,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:5175/hub/",
+    baseURL: "http://localhost:5175/myHub/",
     trace: "on-first-retry",
     navigationTimeout: 60000,
   },
@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run dev",
-    url: "http://localhost:5175/hub/",
+    url: "http://localhost:5175/myHub/",
     reuseExistingServer: !process.env.CI,
     timeout: 180000,
   },

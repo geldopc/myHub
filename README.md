@@ -2,7 +2,7 @@
 
 Portfolio dashboard tracking status, progress, and commit history for all of my projects.
 
-**Live →** [geldopc.github.io/hub](https://geldopc.github.io/hub/)
+**Live →** [geldopc.github.io/myHub](https://geldopc.github.io/myHub/)
 
 ![Home](docs/assets/screenshot-home.png)
 

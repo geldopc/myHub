@@ -14,7 +14,7 @@ const router = createBrowserRouter(
       ],
     },
   ],
-  { basename: "/hub" }
+  { basename: "/myHub" }
 );
 
 export function Router() {
