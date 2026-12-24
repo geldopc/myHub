@@ -3,6 +3,7 @@ import { useQueries } from "@tanstack/react-query";
 import { PROJECTS } from "@/data/projects";
 import { fetchIssues } from "@/utils/github";
 import type { ProjectStatus } from "@/data/config";
+import { getProgress } from "@/utils/progress";
 
 export type ProjectData = {
   name: string;
@@ -11,7 +12,8 @@ export type ProjectData = {
   stack: string;
   demoUrl: string | null;
   status: ProjectStatus;
-  progress: number;
+  // null when the project has no tasks to measure
+  progress: number | null;
   tasksTotal: number;
   tasksDone: number;
   startDate: string | null;
@@ -38,12 +40,7 @@ export function useProjects() {
         (issue) => issue.state === "open"
       ).length;
 
-      let status: ProjectStatus;
-      if (total === 0) status = "Planning";
-      else if (open === 0) status = "Live";
-      else status = "In Progress";
-
-      const progress = total > 0 ? ((total - open) / total) * 100 : 0;
+      const progress = getProgress(project.status, total - open, total);
 
       return {
         name: project.name,
@@ -51,7 +48,7 @@ export function useProjects() {
         description: project.description,
         stack: project.stack,
         demoUrl: project.demoUrl,
-        status,
+        status: project.status,
         progress,
         tasksTotal: total,
         tasksDone: total - open,
