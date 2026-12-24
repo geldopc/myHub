@@ -1,4 +1,5 @@
-const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN as string | undefined;
+import type { GitHubSnapshot } from "@/data/snapshot";
+
 const BASE_URL = "https://api.github.com";
 const USERNAME = "geldopc";
 
@@ -21,15 +22,21 @@ export type GitHubCommit = {
   htmlUrl: string;
 };
 
-async function githubFetch<T>(path: string, fallbackOn404?: T): Promise<T> {
-  const headers: HeadersInit = {
-    Accept: "application/vnd.github+json",
-  };
-  if (GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
-  }
+let snapshotPromise: Promise<GitHubSnapshot | null> | undefined;
 
-  const res = await fetch(`${BASE_URL}${path}`, { headers });
+// The deploy writes github.json with a server-side token, so visitors don't
+// need one. Without it (local dev), calls go to the public API.
+function loadSnapshot(): Promise<GitHubSnapshot | null> {
+  snapshotPromise ??= fetch(`${import.meta.env.BASE_URL}github.json`)
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+  return snapshotPromise;
+}
+
+async function githubFetch<T>(path: string, fallbackOn404?: T): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
   // 409 covers "Git Repository is empty" — same fallback as a missing resource.
   if ((res.status === 404 || res.status === 409) && fallbackOn404 !== undefined) {
     return fallbackOn404;
@@ -88,6 +95,9 @@ export async function fetchCommits(
   repo: string,
   perPage = 100
 ): Promise<GitHubCommit[]> {
+  const saved = (await loadSnapshot())?.commits[repo];
+  if (saved) return saved;
+
   const raw = await githubFetch<RawCommit[]>(
     `/repos/${USERNAME}/${repo}/commits?per_page=${perPage}`,
     []
@@ -120,18 +130,28 @@ type RawIssue = {
   updated_at: string;
   html_url: string;
   labels: Array<{ name: string }>;
+  pull_request?: unknown;
 };
+
+// The issues endpoint also returns pull requests, and "[commit]" issues only
+// mirror finished commits. Neither is a task to be done.
+function isTask(issue: RawIssue): boolean {
+  return !issue.pull_request && !issue.title.startsWith("[commit]");
+}
 
 export async function fetchIssues(
   repo: string,
   perPage = 100
 ): Promise<GitHubIssue[]> {
+  const saved = (await loadSnapshot())?.issues[repo];
+  if (saved) return saved;
+
   const raw = await githubFetch<RawIssue[]>(
     `/repos/${USERNAME}/${repo}/issues?per_page=${perPage}&state=all`,
     []
   );
 
-  return raw.map((i) => ({
+  return raw.filter(isTask).map((i) => ({
     number: i.number,
     title: i.title,
     state: i.state,
@@ -163,6 +183,9 @@ type RawUser = {
 };
 
 export async function fetchUser(): Promise<GitHubUser> {
+  const saved = (await loadSnapshot())?.user;
+  if (saved) return saved;
+
   const raw = await githubFetch<RawUser>(`/users/${USERNAME}`);
 
   return {

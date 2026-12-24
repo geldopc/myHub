@@ -52,9 +52,9 @@ export function Home() {
   }, [projects]);
 
   const avgCompletion = React.useMemo(() => {
-    if (projects.length === 0) return 0;
-    const sum = projects.reduce((acc, project) => acc + project.progress, 0);
-    return Math.round(sum / projects.length);
+    const measured = projects.flatMap((project) => project.progress ?? []);
+    if (measured.length === 0) return 0;
+    return Math.round(measured.reduce((sum, value) => sum + value, 0) / measured.length);
   }, [projects]);
 
   const filteredProjects = React.useMemo(
@@ -69,7 +69,7 @@ export function Home() {
         case "name":
           return a.name.localeCompare(b.name);
         case "progress":
-          return b.progress - a.progress;
+          return (b.progress ?? -1) - (a.progress ?? -1);
         case "startDate":
           return (b.startDate ?? "").localeCompare(a.startDate ?? "");
         case "status":

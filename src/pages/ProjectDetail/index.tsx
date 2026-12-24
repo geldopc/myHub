@@ -14,7 +14,7 @@ import { getProjectByRepo } from "@/data/projects";
 import { fetchIssues } from "@/utils/github";
 import { formatDuration, formatLocalDate } from "@/utils/formatDuration";
 import { buildExecutionChart } from "@/utils/chartData";
-import type { ProjectStatus } from "@/data/config";
+import { getProgress } from "@/utils/progress";
 
 const MAX_VISIBLE_CHIPS = 5;
 
@@ -36,9 +36,8 @@ export function ProjectDetail() {
   const totalIssues = issues?.length ?? 0;
   const openIssues = issues?.filter((issue) => issue.state === "open").length ?? 0;
   const closedIssues = totalIssues - openIssues;
-  const completion = totalIssues > 0 ? Math.round((closedIssues / totalIssues) * 100) : 0;
-  const status: ProjectStatus =
-    totalIssues === 0 ? "Planning" : openIssues === 0 ? "Live" : "In Progress";
+  const status = project?.status ?? "Planning";
+  const completion = getProgress(status, closedIssues, totalIssues);
 
   const chartData = stories && project
     ? buildExecutionChart(stories, taskDates, project.startDate, project.endDate)
@@ -129,7 +128,7 @@ export function ProjectDetail() {
           <StatTile id="detail-stat-total" value={totalIssues} label="Issues totais" />
           <StatTile id="detail-stat-open" value={openIssues} label="Abertas" />
           <StatTile id="detail-stat-closed" value={closedIssues} label="Fechadas" />
-          <StatTile id="detail-stat-completion" value={`${completion}%`} label="Conclusão" />
+          <StatTile id="detail-stat-completion" value={completion === null ? "—" : `${Math.round(completion)}%`} label="Conclusão" />
           <StatTile
             id="detail-stat-duration"
             value={duration ? duration.replace(/^(há|em) /, "") : "—"}

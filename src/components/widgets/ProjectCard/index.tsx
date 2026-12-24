@@ -48,7 +48,9 @@ export function ProjectCard({ id, project }: ProjectCardProps) {
         </p>
       </div>
 
-      <ProgressBar id={`${id}-progress`} value={project.progress} />
+      {project.progress !== null && (
+        <ProgressBar id={`${id}-progress`} value={project.progress} />
+      )}
 
       <div className="flex h-6 shrink-0 items-center gap-1.5 overflow-hidden">
         {visibleChips.map((chip) => (
@@ -60,7 +62,11 @@ export function ProjectCard({ id, project }: ProjectCardProps) {
       </div>
 
       <div className="mt-auto flex shrink-0 items-center justify-between pt-1">
-        <TasksRing id={`${id}-tasks`} total={project.tasksTotal} done={project.tasksDone} size="lg" />
+        {project.status !== "Live" && project.tasksTotal > 0 ? (
+          <TasksRing id={`${id}-tasks`} total={project.tasksTotal} done={project.tasksDone} size="lg" />
+        ) : (
+          <span />
+        )}
         <div className="flex items-center gap-1">
           {project.demoUrl && (
             <Button id={`${id}-demo`} size="icon-sm" variant="ghost" asChild aria-label="Open demo" className="rounded-full text-muted-foreground hover:text-foreground">
